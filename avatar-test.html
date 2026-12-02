@@ -1,0 +1,69 @@
+
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Talking Avatar Test</title>
+
+<style>
+body {
+  margin: 0;
+  background: #071725;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  padding: 20px;
+}
+h2 { color: #e5b45d; }
+#avatar {
+  width: 100%;
+  max-width: 500px;
+  height: 420px;
+  margin: 20px auto;
+  background: #102a3d;
+  border-radius: 18px;
+  overflow: hidden;
+}
+#status { color: #d7dce0; }
+</style>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js",
+    "three/examples/jsm/": "https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/",
+    "@interviewflowai/talking-avatar": "https://cdn.jsdelivr.net/npm/@interviewflowai/talking-avatar@0.3.0/dist/index.js"
+  }
+}
+</script>
+</head>
+
+<body>
+<h2>موظف Création AI الافتراضي</h2>
+<div id="avatar"></div>
+<p id="status">جاري تحميل الموظف...</p>
+
+<script type="module">
+import {
+  TalkingAvatar,
+  AVATARS
+} from "@interviewflowai/talking-avatar";
+
+try {
+  const avatar = new TalkingAvatar({
+    container: document.getElementById("avatar"),
+    avatarUrl: AVATARS.male
+  });
+
+  await avatar.ready;
+  document.getElementById("status").textContent =
+    "تم تحميل الموظف الافتراضي بنجاح";
+} catch (error) {
+  document.getElementById("status").textContent =
+    "تعذر التحميل. تحقق من الاتصال بالإنترنت والمتصفح.";
+  console.error(error);
+}
+</script>
+</body>
+</html>
