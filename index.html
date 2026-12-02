@@ -243,7 +243,6 @@
        ASSISTANT CRÉATION AI
     ===================================== */
 
-    /* زر المساعد بصورة الروبوت */
     .ai-chat-launcher {
       position: fixed;
       right: 20px;
@@ -261,7 +260,6 @@
       transition: transform 0.2s, box-shadow 0.2s;
     }
 
-    /* تكبير الصورة داخل الزر */
     .ai-chat-launcher-image {
       position: absolute;
       width: 190%;
@@ -468,7 +466,6 @@
       background: #0564c4;
     }
 
-    /* COMMANDES VOCALES */
     .ai-chat-mic {
       flex-shrink: 0;
       width: 42px;
@@ -548,6 +545,64 @@
       50% {
         box-shadow: 0 0 0 5px rgba(217, 48, 37, 0.16);
       }
+    }
+
+    /* =====================================
+       TALKING AVATAR
+    ===================================== */
+
+    #talking-avatar-section {
+      color: #f8fbff;
+      background: linear-gradient(180deg, #071d3b, #0a2d58);
+      text-align: center;
+    }
+
+    #talking-avatar-section .section-kicker {
+      color: #00d4f5;
+    }
+
+    #talking-avatar-section h2 {
+      color: #ffffff;
+    }
+
+    #talking-avatar-section h2 span {
+      color: #00d4f5;
+    }
+
+    #talking-avatar-section .section-copy {
+      color: #c2d2e8;
+      max-width: 650px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    #talking-avatar {
+      position: relative;
+      width: min(100%, 560px);
+      height: 420px;
+      margin: 28px auto 14px;
+      overflow: hidden;
+      border: 1px solid #1c5790;
+      border-radius: 22px;
+      background: radial-gradient(
+        circle at 50% 35%,
+        #164b7c,
+        #061a35 75%
+      );
+      box-shadow: 0 15px 45px rgba(0, 0, 0, 0.25);
+    }
+
+    #talking-avatar canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    #talking-avatar-status {
+      min-height: 24px;
+      color: #b9d8f5;
+      font-size: 13px;
+      margin-top: 12px;
     }
 
     @media (max-width: 700px) {
@@ -679,6 +734,11 @@
         padding: 7px;
         font-size: 11px;
       }
+
+      #talking-avatar {
+        height: 350px;
+        border-radius: 16px;
+      }
     }
 
     @media (min-width: 701px) and (max-width: 1000px) {
@@ -773,6 +833,31 @@
       </p>
     </section>
 
+    <!-- NOUVEAU SECTION TALKING AVATAR -->
+    <section id="talking-avatar-section" class="section">
+      <p class="section-kicker">VOTRE ASSISTANT VIRTUEL</p>
+
+      <h2>
+        Rencontrez notre <span>assistant virtuel</span>
+      </h2>
+
+      <p class="section-copy">
+        Découvrez notre assistant virtuel en 3D.
+        Il pourra accompagner vos visiteurs et présenter
+        les services de Création Ai.
+      </p>
+
+      <div
+        id="talking-avatar"
+        role="img"
+        aria-label="Avatar virtuel 3D">
+      </div>
+
+      <p id="talking-avatar-status" aria-live="polite">
+        Chargement de l'assistant virtuel...
+      </p>
+    </section>
+
     <!-- SERVICES -->
     <section id="services" class="section services">
       <p class="section-kicker">CE QUE NOUS FAISONS</p>
@@ -843,7 +928,6 @@
 
       </div>
     </section>
-
     <!-- FORMULAIRE DE COMMANDE -->
     <section id="commande" class="section contact" hidden>
       <p class="section-kicker">VOTRE COMMANDE</p>
@@ -1079,7 +1163,7 @@
     </div>
   </section>
 
-  <!-- SCRIPT COMMUN -->
+  <!-- SCRIPT COMMUN : ANCIEN ASSISTANT -->
   <script src="script.js"></script>
 
   <!-- FONCTIONS DE LA PAGE D'ACCUEIL -->
@@ -1123,6 +1207,67 @@
 
     if (currentYear) {
       currentYear.textContent = new Date().getFullYear();
+    }
+  </script>
+
+  <!-- IMPORTATION DE TALKING AVATAR -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js",
+      "three/examples/jsm/": "https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/",
+      "@interviewflowai/talking-avatar": "https://cdn.jsdelivr.net/npm/@interviewflowai/talking-avatar@0.3.0/dist/index.js"
+    }
+  }
+  </script>
+
+  <!-- INITIALISATION DE L'AVATAR 3D -->
+  <script type="module">
+    import {
+      AVATARS,
+      TalkingAvatar
+    } from "@interviewflowai/talking-avatar";
+
+    const avatarContainer = document.getElementById("talking-avatar");
+    const avatarStatus = document.getElementById("talking-avatar-status");
+
+    if (avatarContainer) {
+      try {
+        const avatar = new TalkingAvatar({
+          container: avatarContainer,
+          avatarUrl: AVATARS.male,
+          onError: (error) => {
+            console.error("Talking Avatar:", error);
+
+            if (avatarStatus) {
+              avatarStatus.textContent =
+                "Impossible de charger l'avatar. Vérifiez votre connexion.";
+            }
+          }
+        });
+
+        avatar.ready.then(() => {
+          if (avatarStatus) {
+            avatarStatus.textContent =
+              "Assistant virtuel prêt. La synchronisation des lèvres nécessite une source audio.";
+          }
+        }).catch((error) => {
+          console.error("Erreur de chargement:", error);
+
+          if (avatarStatus) {
+            avatarStatus.textContent =
+              "Le chargement de l'avatar a échoué. Réessayez plus tard.";
+          }
+        });
+
+      } catch (error) {
+        console.error("Erreur Talking Avatar:", error);
+
+        if (avatarStatus) {
+          avatarStatus.textContent =
+            "Talking Avatar n'a pas pu démarrer sur cet appareil.";
+        }
+      }
     }
   </script>
 
